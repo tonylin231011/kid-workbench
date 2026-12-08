@@ -21,7 +21,7 @@ var defaultStore = {
     volcZhCluster: 'volcano_tts',     /* 中文音色集群 */
     volcEnVoice: 'BV001_streaming',   /* 英文音色ID */
     volcEnCluster: 'volcano_tts',     /* 英文音色集群 */
-    theme: 'paper',                   /* 'paper' 暖纸绘本 | 'elsa' 冰雪奇缘 */
+    theme: 'elsa',                    /* 'elsa' 冰雪奇缘（默认，孩子认这个）| 'paper' 暖纸绘本 */
     bgImage: null,                    /* 自定义背景图（dataURL） */
     petImage: null                    /* 桌面宠物图（用户上传，dataURL） */
   },

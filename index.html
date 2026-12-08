@@ -23,8 +23,8 @@
     var st = s.settings || {};
     /* 状态栏/地址栏颜色跟主题走（加到主屏幕后也生效） */
     var tc = document.getElementById('theme-color');
-    if(tc) tc.setAttribute('content', st.theme === 'elsa' ? '#BFE3FF' : '#FAF3E6');
-    if(st.theme === 'elsa'){
+    if(tc) tc.setAttribute('content', (st.theme || 'elsa') === 'elsa' ? '#BFE3FF' : '#FAF3E6');
+    if((st.theme || 'elsa') === 'elsa'){
       document.documentElement.className = 'elsa-pending';
       document.addEventListener('DOMContentLoaded', function(){
         document.body.classList.add('theme-elsa');
