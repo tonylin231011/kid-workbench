@@ -87,5 +87,13 @@
 <script defer src="js/voice.js?v=20261208p1"></script>
 <script defer src="js/store.js?v=20261208p1"></script>
 <script defer src="js/app.js?v=20261208p1"></script>
+<script>
+/* 只在 https（线上 https 域名）下注册离线兜底；本地 file:// 与局域网调试不启用 */
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
 </body>
 </html>
