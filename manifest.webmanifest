@@ -1,0 +1,17 @@
+{
+  "name": "槿儿成长星球 · 幼小衔接工作台",
+  "short_name": "槿儿星球",
+  "description": "槿儿的幼小衔接打卡工作台：识字、拼音、古诗、数学、英语",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E6F4FF",
+  "theme_color": "#2F55B8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

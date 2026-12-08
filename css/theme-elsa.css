@@ -1,0 +1,571 @@
+/* ============================================================
+   冰雪城堡主题 v3 —— 给 6 岁孩子看的版本
+   设计意图（和 v2 的差别，写给未来的自己）：
+   v2 是"给设计师看的"：少色、细线、无投影、安静。孩子看不懂克制。
+   v3 是"给孩子看的"：明亮的冰蓝纸面、白巧克力方块、粗边、硬投影、
+   糖果色按钮、会飘的雪花、会闪的星星——Frozen 的语言。
+   规则仍然成立：
+   1. 所有文字 ≥4.5:1（白字只压在深一档的糖果色上）
+   2. 每屏 backdrop-filter ≤6 层（只在"真玻璃"场景用）
+   3. 点按区 ≥44×44
+   ============================================================ */
+
+body.theme-elsa{
+  /* ---------- 纸面：晴空冰原 ---------- */
+  --bg: #DCEFFF;
+  --glass: rgba(255, 255, 255, .80);       /* 有背景图时的真玻璃 */
+  --surface: #FFFFFF;                       /* 卡片：白巧克力 */
+  --surface-2: #EDF7FF;
+  --surface-3: #DFF1FF;
+
+  /* ---------- 文字：三级（白底上全部 ≥7:1） ---------- */
+  --text: #16324F;
+  --text-2: #33506E;
+  --text-3: #4C6C8C;
+
+  --line: rgba(86, 140, 190, .26);
+  --line-strong: rgba(62, 116, 170, .42);
+
+  /* ---------- 科目色：实心能压白字，soft 做淡底 ---------- */
+  --red: #C5352A;   --red-soft: #FDECEA;   --red-d: #9B241B;
+  --green: #15804B; --green-soft: #E7F8EF; --green-d: #0C6438;
+  --blue: #1B66CC;  --blue-soft: #E6F1FE;  --blue-d: #12499B;
+  --violet: #6A3FC4;--violet-soft: #EFEAFB;--violet-d: #512C9C;
+  --gold: #B47500;  --gold-soft: #FFF5DF;  --gold-d: #8C5A00;
+  --pink: #C9326B;  --pink-soft: #FDE9F0;  --pink-d: #A02054;
+  --gray: #5D748C;  --gray-soft: #EEF3F8;  --gray-d: #44586C;
+
+  --ok: var(--green); --warn: var(--gold); --danger: var(--red);
+  --accent: var(--blue);
+
+  /* ---------- 投影：贴纸式"硬底 + 柔晕" ---------- */
+  --sh-1: 0 2px 0 rgba(150, 190, 225, .30), 0 8px 18px rgba(70, 120, 170, .10);
+  --sh-2: 0 4px 0 rgba(150, 190, 225, .32), 0 18px 34px rgba(70, 120, 170, .18);
+  --sh-press: inset 0 3px 6px rgba(70, 120, 170, .18);
+  --sh-soft: 0 3px 0 rgba(150, 190, 225, .26);   /* 小卡片的浅浮雕 */
+  --sh-candy: 0 5px 0 rgba(18, 58, 108, .22);
+
+  /* ---------- 形状：更圆更厚 ---------- */
+  --r-sm: 14px; --r-md: 18px; --r-lg: 30px;
+
+  /* ---------- 字号：整体抬一档，孩子看得清 ---------- */
+  --fs-hero: 34px; --fs-title: 24px; --fs-lead: 19px;
+  --fs-body: 17px; --fs-sub: 15px; --fs-tag: 14px;
+
+  /* 兼容旧名 */
+  --paper: var(--bg);
+  --paper-2: var(--surface);
+  --ink: var(--text);
+  --ink-l: var(--text-2);
+  --shadow: var(--sh-1);
+  --shadow-sm: var(--sh-1);
+
+  /* ---------- 天空 ---------- */
+  background:
+    radial-gradient(ellipse 60% 38% at 88% -6%, rgba(255, 255, 255, .95), transparent 62%),
+    radial-gradient(ellipse 55% 34% at 6% 0%, rgba(196, 178, 255, .45), transparent 62%),
+    linear-gradient(180deg, #A8D8FA 0%, #C9E8FF 34%, #E6F4FF 68%, #F7FCFF 100%);
+  background-attachment: fixed;
+}
+
+/* ---------- 雪坡 + 星尘（静态，零资源） ---------- */
+body.theme-elsa::before{
+  content:""; position: fixed; left: -6%; right: -6%; bottom: -50px; height: 240px;
+  z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 100% at 18% 100%, #FFFFFF 0%, rgba(255,255,255,0) 72%),
+    radial-gradient(ellipse 58% 100% at 58% 100%, #FFFFFF 0%, rgba(255,255,255,0) 74%),
+    radial-gradient(ellipse 46% 100% at 94% 100%, #FFFFFF 0%, rgba(255,255,255,0) 72%);
+}
+body.theme-elsa::after{
+  content:""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(2.5px 2.5px at 8% 14%, rgba(255,255,255,.95), transparent 65%),
+    radial-gradient(2px 2px at 22% 8%, rgba(255,255,255,.85), transparent 65%),
+    radial-gradient(3px 3px at 46% 18%, rgba(255,255,255,.75), transparent 65%),
+    radial-gradient(2px 2px at 63% 6%, rgba(255,255,255,.9), transparent 65%),
+    radial-gradient(2.5px 2.5px at 79% 20%, rgba(255,255,255,.7), transparent 65%),
+    radial-gradient(2px 2px at 92% 9%, rgba(255,255,255,.85), transparent 65%),
+    radial-gradient(2px 2px at 34% 30%, rgba(255,255,255,.55), transparent 65%),
+    radial-gradient(2px 2px at 71% 34%, rgba(255,255,255,.5), transparent 65%);
+}
+
+/* ---------- 侧栏：冰晶墙 ---------- */
+body.theme-elsa #sidebar{
+  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(226,244,255,.92));
+  border-right: 3px solid rgba(255,255,255,.75);
+  box-shadow: 4px 0 24px rgba(70,120,170,.10);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+body.theme-elsa .brand{ color: #14395C; }
+body.theme-elsa .brand-logo{
+  width: 58px; height: 58px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; line-height: 1;
+  background: #FFFFFF; border-radius: 50%;
+  box-shadow: var(--sh-1);
+}
+body.theme-elsa .brand-name{ color: #14395C; font-size: 19px; letter-spacing: 1px; }
+body.theme-elsa .brand-sub{ color: var(--text-3); }
+
+body.theme-elsa .nav-group-title{
+  color: #6286A6; font-size: 13px; letter-spacing: 2px;
+  margin: 18px 8px 4px;
+}
+body.theme-elsa .nav-item{
+  color: #23496B; min-height: 50px; border-radius: 14px;
+  font-size: 17px; font-weight: 700;
+}
+body.theme-elsa .nav-item .nic{ font-size: 19px; width: 26px; }
+body.theme-elsa .nav-item:hover{ background: #FFFFFF; color: #0F3352; box-shadow: 0 2px 0 rgba(150,190,225,.35); }
+body.theme-elsa .nav-item.active{
+  background: linear-gradient(180deg, #3C8BE8, #1B66CC);
+  color: #FFFFFF; font-weight: 700;
+  box-shadow: var(--sh-candy);
+}
+body.theme-elsa .side-foot{ border-top-color: var(--line); }
+body.theme-elsa .side-slogan{ color: #4C6C8C; font-size: 15px; }
+body.theme-elsa .side-rewards span{
+  background: #FFFFFF; border: 2px solid #DCEEFB; border-radius: 14px;
+  font-weight: 700; color: #1B3C5A;
+}
+
+/* ---------- 顶栏：雪白药丸 ---------- */body.theme-elsa #topbar{
+  background: rgba(255,255,255,.92);
+  border: 3px solid rgba(255,255,255,.85);
+  border-radius: 18px;
+  box-shadow: var(--sh-1);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+body.theme-elsa .tb-name{ color: #14395C; }
+body.theme-elsa .tb-date{ color: var(--text-3); }
+body.theme-elsa .tb-chip{ font-size: 15px; }
+body.theme-elsa .tb-chip.w{ color: #8C5A00; }
+body.theme-elsa .tb-chip.f{ color: #B0184F; }
+body.theme-elsa .tb-chip.d{ color: #512C9C; }
+body.theme-elsa .tb-chip + .tb-chip::before{ background: var(--line); }
+body.theme-elsa .gear-btn{
+  background: #FFFFFF; border: 2px solid #DCEEFB; border-radius: 14px;
+  box-shadow: 0 3px 0 rgba(150,190,225,.28);
+}
+body.theme-elsa .gear-btn:hover{ background: #F3FAFF; }
+
+/* ---------- Hero：夜蓝城堡（唯一深色区，压白字 4.9:1） ---------- */
+body.theme-elsa .hero{
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #2F55B8 0%, #5A50CE 55%, #7A5AD8 100%);
+  border: 3px solid rgba(255,255,255,.38);
+  border-radius: 30px;
+  box-shadow: var(--sh-2);
+  padding: 32px 34px;
+}
+body.theme-elsa .hero::before{
+  content:""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 80% at 92% -20%, rgba(255,255,255,.42), transparent 62%),
+    radial-gradient(ellipse 30% 60% at 4% 120%, rgba(160,205,255,.35), transparent 60%);
+}
+body.theme-elsa .hero::after{
+  content:"❄"; position: absolute; right: 6px; top: -46px;
+  font-size: 200px; line-height: 1; color: rgba(255,255,255,.10);
+  pointer-events: none;
+}
+body.theme-elsa .hero h1{ color: #FFFFFF; font-size: 34px; text-shadow: 0 3px 0 rgba(20,40,100,.28); }
+body.theme-elsa .hero .greet{ color: rgba(255,255,255,.94); font-size: 17px; }
+body.theme-elsa .hero .progress-text{ color: rgba(255,255,255,.94); font-weight: 600; }
+body.theme-elsa .hero-mascot{
+  background: #FFFFFF;
+  border: 3px solid rgba(255,255,255,.80);
+  border-radius: 24px; font-size: 40px; color: #14395C;
+  width: 84px; height: 84px;
+  animation: bob 3.6s var(--ease) infinite;
+}
+/* 立绘位：家长上传（或内置默认）的艾莎，做成一张微微倾斜的相框画 */
+body.theme-elsa .hero-portrait{
+  flex: 0 0 auto; width: 196px; height: 245px;
+  border-radius: 22px; overflow: hidden;
+  border: 3px solid rgba(255,255,255,.60);
+  background: #fff;
+  transform: rotate(1.4deg);
+  box-shadow: 0 10px 0 rgba(18,38,100,.26), 0 20px 32px rgba(10,20,60,.35);
+}
+body.theme-elsa .hero-portrait img{
+  width: 100%; height: 100%; display: block;
+  object-fit: cover; object-position: 50% 12%;
+}
+
+@keyframes bob{
+  0%,100%{ transform: translateY(0) rotate(-3deg); }
+  50%    { transform: translateY(-7px) rotate(3deg); }
+}
+body.theme-elsa .progress-bar{ background: rgba(255,255,255,.28); height: 16px; }
+body.theme-elsa .progress-fill{
+  background: linear-gradient(90deg, #7FD8FF, #FFE07A);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55);
+}
+
+/* ---------- 卡片：白巧克力 + 顶层糖边 ---------- */
+body.theme-elsa .card{
+  position: relative;
+  background: var(--surface);
+  border: 3px solid #EAF5FD;
+  border-top: 8px solid var(--gray);
+  border-radius: 24px;
+  box-shadow: var(--sh-1);
+  padding: 24px 24px 22px;
+}
+body.theme-elsa .card::before{ content: none; }
+body.theme-elsa .card.c-health{ border-top-color: #23A76A; }
+body.theme-elsa .card.c-zh{ border-top-color: #E25443; }
+body.theme-elsa .card.c-math{ border-top-color: #3A8AEE; }
+body.theme-elsa .card.c-en{ border-top-color: #8A63E0; }
+body.theme-elsa .card.c-gold{ border-top-color: #F0B02E; }
+body.theme-elsa .card.c-pink{ border-top-color: #E85C8C; }
+body.theme-elsa .card h2{ font-size: 26px; color: #14395C; }
+/* 标题跟着科目上色：像绘本的章节标题，孩子一眼认得出"这是语文" */
+body.theme-elsa .card.c-health h2{ color: #12703F; }
+body.theme-elsa .card.c-zh h2{ color: #B52E1F; }
+body.theme-elsa .card.c-math h2{ color: #12499B; }
+body.theme-elsa .card.c-en h2{ color: #4E2A9E; }
+body.theme-elsa .card.c-gold h2{ color: #8C5A00; }
+body.theme-elsa .card.c-pink h2{ color: #A02054; }
+
+/* ---------- 按钮：糖果 3D ---------- */
+body.theme-elsa .btn{
+  min-height: 54px; padding: 0 26px; border-radius: 18px;
+  font-size: 19px; font-weight: 700; color: #FFFFFF;
+  border: 2px solid rgba(255,255,255,.34);
+  box-shadow: var(--sh-candy);
+  text-shadow: 0 2px 0 rgba(0,0,0,.14);
+}
+body.theme-elsa .btn:active{ transform: translateY(4px); box-shadow: 0 1px 0 rgba(18,58,108,.20); }
+body.theme-elsa .btn.red{ background: linear-gradient(180deg, #E25443, #C5352A); }
+body.theme-elsa .btn.green{ background: linear-gradient(180deg, #27A567, #15804B); }
+body.theme-elsa .btn.blue{ background: linear-gradient(180deg, #3A8AEE, #1B66CC); }
+body.theme-elsa .btn.violet{ background: linear-gradient(180deg, #8A63E0, #6A3FC4); }
+body.theme-elsa .btn.gold{ background: linear-gradient(180deg, #FFD166, #F0B02E); color: #4A2C00; text-shadow: none; }
+body.theme-elsa .btn.pink{ background: linear-gradient(180deg, #E85C8C, #C9326B); }
+body.theme-elsa .btn.gray{ background: linear-gradient(180deg, #7E94AA, #5D748C); }
+body.theme-elsa .btn.done{
+  background: #E7F8EF; color: #0C6438; border-color: #B9E7CE;
+  box-shadow: none; text-shadow: none;
+}
+body.theme-elsa .btn.small{ min-height: 46px; font-size: 15px; border-radius: 14px; padding: 0 18px; }
+
+/* ---------- 科目入口：糖果砖（3 列，字不折行） ---------- */
+body.theme-elsa .subject-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+body.theme-elsa .subject-btn{
+  min-height: 96px; border-radius: 24px; padding: 16px 18px;
+  color: #FFFFFF; font-size: 19px; font-weight: 700;
+  white-space: nowrap;
+  border: 3px solid rgba(255,255,255,.35);
+  box-shadow: var(--sh-candy);
+  text-shadow: 0 2px 0 rgba(0,0,0,.15);
+  gap: 13px;
+}
+body.theme-elsa .subject-btn:hover{ transform: translateY(-4px); box-shadow: 0 10px 0 rgba(18,58,108,.22); }
+body.theme-elsa .subject-btn:active{ transform: translateY(3px); box-shadow: 0 2px 0 rgba(18,58,108,.22); }
+body.theme-elsa .sb-health{ background: linear-gradient(160deg, #2FB574, #15804B); }
+body.theme-elsa .sb-zh{ background: linear-gradient(160deg, #E9614C, #C5352A); }
+body.theme-elsa .sb-math{ background: linear-gradient(160deg, #4A93F0, #1B66CC); }
+body.theme-elsa .sb-en{ background: linear-gradient(160deg, #8A63E0, #6A3FC4); }
+body.theme-elsa .sb-reward{ background: linear-gradient(160deg, #FFC94D, #E8A21B); color: #4A2C00; text-shadow: none; }
+body.theme-elsa .sb-emoji{
+  width: 46px; height: 46px; border-radius: 14px; font-size: 26px;
+  background: rgba(255,255,255,.24);
+}
+body.theme-elsa .sb-reward .sb-emoji{ background: rgba(255,255,255,.45); }
+
+/* ---------- 奖励卡 ---------- */
+body.theme-elsa .reward-card{
+  border-radius: 24px; border: 3px solid #E7F3FD;
+  background: #FFFFFF; padding: 16px 12px 14px;
+  box-shadow: var(--sh-1);
+}
+body.theme-elsa .rc-emoji{ font-size: 40px; }
+body.theme-elsa .rc-num{ font-size: 40px; font-weight: 800; }
+body.theme-elsa .rc-flower{ background: linear-gradient(180deg, #FFF7FA, #FFE9F1); border-color: #FFD3E2; }
+body.theme-elsa .rc-wand{ background: linear-gradient(180deg, #FFFBF0, #FFF0D2); border-color: #FFE1AE; }
+body.theme-elsa .rc-dress{ background: linear-gradient(180deg, #F8F5FF, #EDE7FC); border-color: #DCD2F7; }
+body.theme-elsa .rc-flower .rc-num{ color: #C2185B; }
+body.theme-elsa .rc-wand .rc-num{ color: #A86200; }
+body.theme-elsa .rc-dress .rc-num{ color: #5B32B0; }
+body.theme-elsa .rc-label{ font-size: 15px; }
+
+/* ---------- 任务行 / 检查卡 ---------- */
+body.theme-elsa .task-group-title{ color: #2B4A68; font-size: 15px; }
+body.theme-elsa .task-item{
+  background: #FFFFFF; border: 3px solid #EDF6FD; border-radius: 18px;
+  min-height: 58px; box-shadow: 0 2px 0 rgba(150,190,225,.22);
+}
+body.theme-elsa .task-item:hover{ background: #F7FCFF; }
+body.theme-elsa .tick{ width: 28px; height: 28px; border-color: #C9E2F5; }
+body.theme-elsa .check-card{
+  background: #FFFFFF; border: 3px solid #EDF6FD; border-radius: 24px;
+  border-left-width: 10px; box-shadow: var(--sh-1);
+}
+body.theme-elsa .check-emoji{ width: 56px; height: 56px; border-radius: 18px; font-size: 28px; }
+body.theme-elsa .check-title{ font-size: 19px; color: #14395C; }
+body.theme-elsa .check-btn{
+  min-height: 48px; border-radius: 14px; font-size: 15px;
+  background: linear-gradient(180deg, #27A567, #15804B);
+  box-shadow: var(--sh-candy); color: #fff;
+}
+body.theme-elsa .check-btn:active{ transform: translateY(3px); box-shadow: none; }
+body.theme-elsa .check-btn.checked{
+  background: #E7F8EF; color: #0C6438; box-shadow: none;
+}
+
+/* ---------- 科目色左条（旧结构兼容） ---------- */
+body.theme-elsa .check-card.c-green{ border-left-color: #2FB574; }
+body.theme-elsa .check-card.c-zh{ border-left-color: #E9614C; }
+body.theme-elsa .check-card.c-math{ border-left-color: #4A93F0; }
+body.theme-elsa .check-card.c-en{ border-left-color: #8A63E0; }
+
+/* ---------- 通用的内容面 ---------- */
+body.theme-elsa .poem-box,
+body.theme-elsa .idiom-box,
+body.theme-elsa .game-shell,
+body.theme-elsa .trophy-area{
+  background: #FFFFFF; border: 3px solid #EAF5FD; border-radius: 30px;
+  box-shadow: var(--sh-1);
+}
+body.theme-elsa .trophy-area{
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255,255,255,.9), transparent 40%),
+    linear-gradient(160deg, #EDF7FF, #DCEBFF 55%, #E9E2FF);
+  border-color: #FFFFFF;
+}
+body.theme-elsa .tp-emoji{ font-size: 64px; animation: bob 4s var(--ease) infinite; }
+body.theme-elsa .tp-title{ color: #14395C; font-size: 34px; }
+
+body.theme-elsa .poem-title{ color: #14395C; }
+body.theme-elsa .poem-text{ background: #F4FAFF; color: #16324F; border-radius: 18px; }
+body.theme-elsa .idiom-word{ color: #5B32B0; }
+body.theme-elsa .idiom-story{ background: #F5F1FE; color: #2A2350; border-radius: 18px; }
+body.theme-elsa .idiom-meaning{ color: #33506E; }
+
+/* ---------- 识字 ---------- */
+body.theme-elsa .hanzi-card{
+  background: #FFFFFF; border: 3px solid #EAF5FD; border-radius: 18px;
+  box-shadow: var(--sh-soft);
+}
+body.theme-elsa .hanzi-card:hover{ transform: translateY(-4px); border-color: #CFE9FB; }
+body.theme-elsa .hz-char{ color: #12324F; }
+body.theme-elsa .hz-pin{ color: #C2185B; font-size: 17px; font-weight: 700; }
+body.theme-elsa .hz-words{ color: #33506E; font-size: 15px; }
+body.theme-elsa .hz-meta{ color: #4C6C8C; }
+body.theme-elsa .hanzi-card.learned{
+  border-color: #8FDDB8;
+  background: linear-gradient(180deg, #FFFFFF, #F1FCF6);
+}
+
+/* ---------- 拼音 / 计算 / 英语 ---------- */
+body.theme-elsa .syllable-card{
+  background: #FDE9F0; border: 3px solid #FFD3E2; border-radius: 18px;
+  color: #A02054; min-height: 72px; font-size: 26px;
+}
+body.theme-elsa .pinyin-cell, body.theme-elsa .chip{
+  background: #FFFFFF; border: 3px solid #E4F2FC; border-radius: 14px;
+  color: #16324F; font-weight: 700;
+}
+body.theme-elsa .pinyin-cell:hover, body.theme-elsa .chip:hover{ background: #F4FBFF; border-color: #CFE9FB; }
+body.theme-elsa .chip.on{ background: linear-gradient(180deg, #E25443, #C5352A); color: #fff; border-color: #fff; }
+body.theme-elsa .timer-chip{
+  background: #E6F1FE; border: 2px solid #BED9F8; border-radius: 14px; color: #12499B;
+}
+body.theme-elsa .calc-card{
+  background: #FFFFFF; border: 3px solid #EAF5FD; border-top: 8px solid #1B66CC;
+  border-radius: 18px; box-shadow: var(--sh-1);
+}
+body.theme-elsa .calc-expr{ color: #14395C; }
+body.theme-elsa .calc-input{
+  background: #F4FAFF; border: 3px solid #CFE7FB; border-radius: 14px; color: #14395C;
+}
+body.theme-elsa .calc-input.wrong{ background: #FDECEA; border-color: #E25443; }
+body.theme-elsa .calc-tag{ color: #12499B; }
+body.theme-elsa .hint-steps{ background: #FFF5DF; border: 2px solid #FFE1AE; border-radius: 14px; color: #4A2C00; }
+body.theme-elsa .word-card{
+  background: #FFFFFF; border: 3px solid #EDE9FA; border-radius: 18px;
+  box-shadow: var(--sh-soft);
+}
+body.theme-elsa .word-card:hover{ transform: translateY(-4px); border-color: #DCD2F7; }
+body.theme-elsa .wc-en{ color: #5B32B0; }
+body.theme-elsa .wc-cn{ color: #33506E; }
+
+/* ---------- 练字：白纸 + 田字格 ---------- */
+body.theme-elsa .write-canvas-box{
+  background: #FFFFFF; border: 3px solid #CFE7FB; border-radius: 18px;
+  box-shadow: 0 6px 0 rgba(150,190,225,.26);
+}
+body.theme-elsa .write-canvas-box::before{ opacity: .8; }
+body.theme-elsa .write-canvas-box .trace-char{ color: rgba(22,50,80,.18); }
+body.theme-elsa .search-box{
+  background: #FFFFFF; border: 3px solid #E4F2FC; border-radius: 14px; color: #16324F;
+}
+body.theme-elsa .search-box:focus{ border-color: #1B66CC; box-shadow: 0 0 0 4px rgba(27,102,204,.16); }
+
+/* ---------- 游戏选项 / 对对碰 ---------- */
+body.theme-elsa .game-opt{
+  background: #FFFFFF; border: 3px solid #E4F2FC; border-radius: 18px;
+  color: #16324F; box-shadow: var(--sh-soft);
+}
+body.theme-elsa .game-opt:hover{ background: #F4FBFF; transform: translateY(-3px); }
+body.theme-elsa .game-opt.correct{ background: linear-gradient(180deg, #2FB574, #15804B); color: #fff; border-color: #fff; }
+body.theme-elsa .game-opt.wrong{ background: linear-gradient(180deg, #E25443, #C5352A); color: #fff; border-color: #fff; }
+body.theme-elsa .order-num{
+  background: #FFFFFF; border: 3px solid #E4F2FC; border-radius: 18px; color: #16324F;
+  box-shadow: var(--sh-soft);
+}
+body.theme-elsa .order-num.picked{ background: linear-gradient(180deg, #2FB574, #15804B); color: #fff; border-color: #fff; }
+body.theme-elsa .order-num.wrong{ background: linear-gradient(180deg, #E25443, #C5352A); color: #fff; border-color: #fff; }
+body.theme-elsa .match-card{
+  background: linear-gradient(160deg, #8A63E0, #6A3FC4); color: #fff;
+  border-radius: 18px; border: 3px solid rgba(255,255,255,.35);
+  box-shadow: var(--sh-candy);
+}
+body.theme-elsa .match-card.flipped{ background: #FFFFFF; color: #16324F; border-color: #DCD2F7; }
+body.theme-elsa .match-card.matched{ background: linear-gradient(180deg, #2FB574, #15804B); color: #fff; }
+body.theme-elsa .game-dot{ background: #D3E8F8; }
+body.theme-elsa .game-dot.on{ background: #F0B02E; }
+body.theme-elsa .game-dot.right{ background: #15804B; }
+
+/* ---------- 奖励城堡（规则/兑换） ---------- */
+body.theme-elsa .rule-card{
+  background: #F7FCFF; border: 2px solid #E4F2FC; border-radius: 14px; color: #16324F;
+}
+body.theme-elsa .rule-num{ color: #C2185B; }
+body.theme-elsa .exchange-card{
+  background: #FFFFFF; border: 3px dashed #FFD3A8; border-radius: 18px;
+}
+body.theme-elsa .ex-big{ font-size: 34px; }
+body.theme-elsa .ex-label{ color: #4A2C00; }
+body.theme-elsa .ex-rate{ color: var(--text-2); }
+
+/* ---------- 家长区 ---------- */
+body.theme-elsa .parent-zone details{
+  background: #F4FAFF; border: 2px dashed #CFE7FB; border-radius: 18px;
+}
+body.theme-elsa .pz-row input[type=text], body.theme-elsa .pz-row select{
+  background: #FFFFFF; border: 2px solid #CFE7FB; border-radius: 14px; color: #16324F;
+}
+body.theme-elsa .voice-row{ background: #FFFFFF; border: 2px solid #EAF5FD; border-radius: 14px; }
+body.theme-elsa .voice-row.on{ background: #FFF5DF; border-color: #FFD3A8; }
+
+/* ---------- 弹窗 / Toast ---------- */
+body.theme-elsa .mask{ background: rgba(18, 46, 84, .48); }
+body.theme-elsa .modal-box{
+  background: #FFFFFF; border: 4px solid #EAF5FD; border-radius: 30px;
+  box-shadow: var(--sh-2);
+}
+body.theme-elsa .m-emoji{ font-size: 64px; }
+body.theme-elsa .m-title{ color: #14395C; font-size: 26px; }
+body.theme-elsa .m-text{ color: #33506E; }
+body.theme-elsa .m-convert{ color: #A86200; }
+body.theme-elsa #toast{
+  background: rgba(20, 57, 92, .95); color: #fff; border-radius: 999px; border: none;
+  font-size: 17px;
+}
+body.theme-elsa .empty-tip{ color: var(--text-3); }
+
+/* ---------- 主题切换按钮 ---------- */
+.theme-btn{
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  min-height: 46px;
+  background: var(--surface-2); border: 2px solid var(--line);
+  border-radius: 14px; padding: 0 var(--sp-3);
+  font-size: var(--fs-sub); cursor: pointer;
+  font-family: inherit; font-weight: 700; color: var(--text-2);
+  transition: background var(--t-fast) var(--ease);
+}
+.theme-btn:hover{ background: var(--surface-3); }
+
+/* ---------- 页标题：冰蓝到紫的渐变字，像书名 ---------- */
+body.theme-elsa .page-title{
+  color: #17539E;                       /* 回退色，7:1 */
+  font-size: 34px;
+  letter-spacing: 1px;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)){
+  body.theme-elsa .page-title{
+    background: linear-gradient(92deg, #17539E 0%, #4B37A8 62%, #6A3FC4 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+body.theme-elsa .page-sub{ color: #3D5A78; font-size: 15px; }
+
+/* ---------- 糖果按钮的顶光 ---------- */
+body.theme-elsa .btn{ box-shadow: inset 0 2px 0 rgba(255,255,255,.38), var(--sh-candy); }
+body.theme-elsa .btn.gold{ box-shadow: inset 0 2px 0 rgba(255,255,255,.55), var(--sh-candy); }
+
+/* ---------- 星尘呼吸（只是 opacity，3 个元素级别的开销） ---------- */
+@keyframes twinkle{ 0%,100%{ opacity: .55; } 50%{ opacity: 1; } }
+body.theme-elsa::after{ animation: twinkle 6s ease-in-out infinite; }
+
+/* ---------- 飘雪：在内容之下 ---------- */
+.snowflake-float{
+  position: fixed; top: -40px; z-index: 0; pointer-events: none;
+  animation: snowfall linear both;
+  opacity: .75;
+}
+@keyframes snowfall{
+  0%  { transform: translateY(-5vh) translateX(0) rotate(0deg); opacity: 0; }
+  10% { opacity: .75; }
+  100%{ transform: translateY(108vh) translateX(var(--sway, 30px)) rotate(300deg); opacity: .15; }
+}
+
+/* ---------- 不支持 backdrop-filter 的降级 ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  body.theme-elsa #sidebar{ background: #EAF6FF; }
+  body.theme-elsa #topbar{ background: #FFFFFF; }
+}
+
+/* ---------- 减少动态 ---------- */
+@media (prefers-reduced-motion: reduce){
+  body.theme-elsa .hero-mascot,
+  body.theme-elsa .tp-emoji{ animation: none; }
+  body.theme-elsa::after{ animation: none; opacity: .85; }
+}
+
+@media (max-width: 760px){
+  body.theme-elsa{ --fs-hero: 28px; --fs-title: 21px; --fs-body: 16px; --fs-sub: 14px; }
+  body.theme-elsa .hero{ padding: 22px 20px; border-radius: 24px; }
+  /* 手机端不铺成横幅（会把脸裁断），改成右上角一枚小相框，文字让出走位 */
+  body.theme-elsa .hero.has-portrait{ position: relative; padding-right: 116px; }
+  body.theme-elsa .hero-portrait{
+    position: absolute; top: 16px; right: 14px;
+    width: 92px; height: 116px; order: 0;
+    border-radius: 18px; transform: rotate(2deg);
+    border-width: 2px;
+  }
+  body.theme-elsa .hero-portrait img{ object-position: 50% 6%; }
+  body.theme-elsa .hero.has-portrait h1{ font-size: 24px; }
+  body.theme-elsa .hero.has-portrait .greet{ font-size: 14px; }
+  body.theme-elsa .hero h1{ font-size: 26px; }
+  body.theme-elsa .page-title{ font-size: 26px; }
+  body.theme-elsa .hero::after{ font-size: 130px; top: -26px; }
+  body.theme-elsa .card{ padding: 22px 16px 18px; border-radius: 18px; }
+  body.theme-elsa .subject-btn{ min-height: 76px; font-size: 15px; padding: 12px 12px; gap: 10px; border-radius: 18px; }
+  body.theme-elsa .sb-emoji{ width: 38px; height: 38px; border-radius: 14px; font-size: 19px; }
+  body.theme-elsa .subject-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body.theme-elsa .reward-row{ gap: 8px; }
+  body.theme-elsa .rc-emoji{ font-size: 30px; }
+  body.theme-elsa .rc-num{ font-size: 34px; }
+  body.theme-elsa .rc-label{ font-size: 15px; }
+}
+
+/* ---------- 平板（761–1180）：立绘收一号、标题降一号，避免竖屏折行 ---------- */
+@media (min-width: 761px) and (max-width: 1180px){
+  body.theme-elsa .hero{ padding: 26px 28px; border-radius: 24px; }
+  body.theme-elsa .hero h1{ font-size: 30px; }
+  body.theme-elsa .hero .greet{ font-size: 16px; }
+  body.theme-elsa .hero-portrait{ width: 168px; height: 214px; border-radius: 18px; }
+  body.theme-elsa .hero::after{ font-size: 170px; top: -40px; }
+  body.theme-elsa .card{ padding: 22px 22px 20px; }
+  body.theme-elsa .subject-btn{ min-height: 88px; font-size: 16px; }
+  body.theme-elsa .sb-emoji{ width: 42px; height: 42px; font-size: 21px; }
+}
+

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F7FBFF" id="theme-color">
+<title>槿儿的幼小衔接工作台</title>
+<!-- 加到主屏幕后全屏运行（iPad/iPhone 认上面两条，安卓认 manifest） -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="槿儿星球">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css?v=20261208k">
+<link rel="stylesheet" href="css/theme-elsa.css?v=20261208k">
+<link rel="stylesheet" href="css/custom-bg.css?v=20261208k">
+<script>
+/* 提前应用主题与自定义背景，避免刷新时闪烁 */
+(function(){
+  try{
+    var s = JSON.parse(localStorage.getItem('jiner_workbench_v2') || '{}');
+    var st = s.settings || {};
+    /* 状态栏/地址栏颜色跟主题走（加到主屏幕后也生效） */
+    var tc = document.getElementById('theme-color');
+    if(tc) tc.setAttribute('content', st.theme === 'elsa' ? '#BFE3FF' : '#FAF3E6');
+    if(st.theme === 'elsa'){
+      document.documentElement.className = 'elsa-pending';
+      document.addEventListener('DOMContentLoaded', function(){
+        document.body.classList.add('theme-elsa');
+      });
+    }
+    if(st.bgImage){
+      document.addEventListener('DOMContentLoaded', function(){
+        var layer = document.createElement('div');
+        layer.id = 'bg-layer';
+        var img = document.createElement('img');
+        img.src = st.bgImage;
+        layer.appendChild(img);
+        document.body.insertBefore(layer, document.body.firstChild);
+        document.body.classList.add('custom-bg');
+      });
+    }
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+
+<button class="burger" id="burger" onclick="App.toggleSide()">☰</button>
+<div class="scrim" onclick="App.toggleSide()"></div>
+
+<div id="app">
+  <!-- 左侧导航栏 -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">🌺</div>
+      <div class="brand-name">槿儿成长星球</div>
+      <div class="brand-sub">幼小衔接工作台</div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="side-rewards" id="side-rewards"></div>
+      <div class="side-slogan">❤️ 每天进步一点点</div>
+    </div>
+  </aside>
+
+  <!-- 右侧完整页面 -->
+  <main id="main">
+    <header id="topbar"></header>
+    <section id="page" class="view"></section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="confetti-root"></div>
+<div id="toast"></div>
+
+<!-- 笔顺引擎本地内置；500 字笔顺数据按需加载（js/vendor/hanzi-data.json），不拖慢首屏 -->
+<script defer src="js/vendor/hanzi-writer.min.js?v=20261208p1"></script>
+<script defer src="js/hero-asset.js?v=20261208k"></script>
+
+<script defer src="js/data-poems.js?v=20261208p1"></script>
+<script defer src="js/data-idioms.js?v=20261208p1"></script>
+<script defer src="js/data-hanzi.js?v=20261208p1"></script>
+<script defer src="js/data-misc.js?v=20261208p1"></script>
+<script defer src="js/voice.js?v=20261208p1"></script>
+<script defer src="js/store.js?v=20261208p1"></script>
+<script defer src="js/app.js?v=20261208p1"></script>
+</body>
+</html>

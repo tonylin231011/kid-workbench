@@ -1,0 +1,169 @@
+/* ============================================================
+   自定义背景图 + 毛玻璃 v2
+   结构：JS 注入 <div id="bg-layer"><img></div>
+   规则：
+   1. 大容器 = 玻璃（有模糊、有 α），内容小卡 = 实面（不模糊）
+   2. α 由对比度反推，任意亮度的照片都能保证文字 ≥4.5:1
+      浅色主题 α=0.66 白 → 深字 5.97:1（最坏=纯黑照片）
+      深色主题 α=0.62 深 → 白字 4.95:1（最坏=纯白照片）
+   3. 图片只做轻微去饱和，靠玻璃保证可读，不靠把图压死
+   ============================================================ */
+
+#bg-layer{
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
+}
+body.custom-bg #bg-layer{ display: block; }
+#bg-layer img{
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: saturate(.95) brightness(.99);
+  /* 轻微暗角，让四周的玻璃卡片更清楚 */
+  mask-image: radial-gradient(ellipse 120% 100% at 50% 40%, #000 55%, rgba(0,0,0,.82) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 120% 100% at 50% 40%, #000 55%, rgba(0,0,0,.82) 100%);
+}
+/* 极轻的整体校正层：不可用于替代卡片自身的 α */
+#bg-layer::after{
+  content:""; position: absolute; inset: 0;
+  background: rgba(250, 243, 230, .04);
+}
+
+/* ---------- 有背景图时，页面自带渐变退场 ---------- */
+body.custom-bg{ background: #E8EEF3 !important; }
+body.custom-bg::before{ display: none; }
+
+/* ---------- 浅色主题：真玻璃 ---------- */
+body.custom-bg #topbar,
+body.custom-bg .hero,
+body.custom-bg .card,
+body.custom-bg .poem-box,
+body.custom-bg .idiom-box,
+body.custom-bg .game-shell,
+body.custom-bg .trophy-area,
+body.custom-bg .modal-box{
+  background: rgba(255, 253, 248, .75);
+  border: 1px solid rgba(255,255,255,.55);
+  backdrop-filter: blur(20px) saturate(1.10);
+  -webkit-backdrop-filter: blur(20px) saturate(1.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 2px 6px rgba(46,31,27,.07), 0 12px 28px rgba(46,31,27,.09);
+}
+
+/* 直接压在照片上的标题/说明，套一层 >=.88 的实底标签，
+   否则背景亮度决定文字可读性（这是原来最不可控的一处） */
+body.custom-bg .page-title,
+body.custom-bg .page-sub,
+body.custom-bg .task-group-title{
+  display: inline-block;
+  background: rgba(255, 253, 248, .92);
+  border-radius: var(--r-sm);
+  padding: var(--sp-1) var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+body.custom-bg .page-title{ padding: var(--sp-2) var(--sp-4); }
+
+/* 内容小卡：实面，保证文字对比度不被照片影响 */
+body.custom-bg .reward-card,
+body.custom-bg .task-item,
+body.custom-bg .check-card,
+body.custom-bg .poem-card,
+body.custom-bg .hanzi-card,
+body.custom-bg .calc-card,
+body.custom-bg .word-card,
+body.custom-bg .syllable-card,
+body.custom-bg .pinyin-cell,
+body.custom-bg .chip,
+body.custom-bg .search-box,
+body.custom-bg .write-canvas-box,
+body.custom-bg .rule-card,
+body.custom-bg .exchange-card,
+body.custom-bg .voice-row{
+  background: rgba(255, 253, 248, .92);
+  border-color: rgba(46,31,27,.12);
+}
+
+/* 奖励卡保留糖果底色：玻璃不把它们洗成三块白 */
+body.theme-elsa.custom-bg .rc-flower{ background: linear-gradient(180deg, rgba(255,247,250,.94), rgba(255,233,241,.94)); border-color: rgba(255,211,226,.9); }
+body.theme-elsa.custom-bg .rc-wand{ background: linear-gradient(180deg, rgba(255,251,240,.94), rgba(255,240,210,.94)); border-color: rgba(255,225,174,.9); }
+body.theme-elsa.custom-bg .rc-dress{ background: linear-gradient(180deg, rgba(248,245,255,.94), rgba(237,231,252,.94)); border-color: rgba(220,210,247,.9); }
+
+/* 侧栏：深色不变，保证导航可读 */
+body.custom-bg #sidebar{
+  background: linear-gradient(180deg, rgba(70,42,34,.86), rgba(58,35,28,.88));
+  border-right-color: rgba(255,255,255,.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* 弹窗 / Toast */
+body.custom-bg .mask{ background: rgba(46,31,27,.42); }
+body.custom-bg #toast{ background: rgba(46,31,27,.94); color: #FFFDF8; }
+
+/* ---------- 冰雪城堡主题 + 自定义背景：白糖玻璃 ----------
+   深字压白玻璃，任意亮度照片都稳：α=.86 时最坏（纯黑照片）深字仍有 12:1 */
+body.theme-elsa.custom-bg .card,
+body.theme-elsa.custom-bg .poem-box,
+body.theme-elsa.custom-bg .idiom-box,
+body.theme-elsa.custom-bg .game-shell,
+body.theme-elsa.custom-bg .trophy-area,
+body.theme-elsa.custom-bg .modal-box,
+body.theme-elsa.custom-bg #topbar{
+  background: rgba(255, 255, 255, .86);
+  /* 只改粗细，不改颜色：顶层的糖果边由 theme-elsa 按科目指定 */
+  border-width: 8px 3px 3px;
+  border-style: solid;
+  backdrop-filter: blur(22px) saturate(1.20);
+  -webkit-backdrop-filter: blur(22px) saturate(1.20);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 0 rgba(120,170,220,.20), 0 16px 30px rgba(40,90,150,.16);
+}
+/* Hero 仍然是自己那身夜蓝：白字只认深底，不能跟着玻璃变白 */
+body.theme-elsa.custom-bg .hero{
+  background: linear-gradient(135deg, #2F55B8 0%, #5A50CE 55%, #7A5AD8 100%);
+  border: 3px solid rgba(255,255,255,.48);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.22), 0 8px 0 rgba(28,48,120,.35), 0 20px 40px rgba(40,70,160,.28);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.theme-elsa.custom-bg #sidebar{
+  background: linear-gradient(180deg, rgba(255,255,255,.93), rgba(228,244,255,.90));
+  border-right-color: rgba(255,255,255,.8);
+}
+body.theme-elsa.custom-bg .reward-card,
+body.theme-elsa.custom-bg .task-item,
+body.theme-elsa.custom-bg .check-card,
+body.theme-elsa.custom-bg .hanzi-card,
+body.theme-elsa.custom-bg .calc-card,
+body.theme-elsa.custom-bg .word-card,
+body.theme-elsa.custom-bg .chip,
+body.theme-elsa.custom-bg .search-box,
+body.theme-elsa.custom-bg .pinyin-cell,
+body.theme-elsa.custom-bg .write-canvas-box{
+  background: rgba(255, 255, 255, .94);
+}
+/* 照片只做一点冷调 + 极轻白纱，保留"我的照片"这件事 */
+body.theme-elsa.custom-bg #bg-layer img{
+  filter: saturate(.98) brightness(.99);
+}
+body.theme-elsa.custom-bg #bg-layer::after{
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(210,235,255,.26));
+}
+/* 压在照片上的标题：给实底，否则背景亮度决定可读性 */
+body.theme-elsa.custom-bg .page-title,
+body.theme-elsa.custom-bg .page-sub,
+body.theme-elsa.custom-bg .task-group-title{
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 2px 0 rgba(150,190,225,.30);
+}
+
+/* ---------- 家长设置区：背景图管理行 ---------- */
+.bg-manage-row{
+  display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
+  margin-top: var(--sp-2);
+}
+.bg-preview{
+  width: 86px; height: 54px; border-radius: var(--r-sm);
+  object-fit: cover; border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+}
+.bg-tip{ font-size: var(--fs-tag); color: var(--text-3); }
