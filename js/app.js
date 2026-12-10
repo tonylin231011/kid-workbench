@@ -176,7 +176,7 @@ function updateTopbar(){
       '<div class="tb-chip w">🪄 ' + c.w + '</div>' +
       '<div class="tb-chip d">👗 ' + c.d + '</div>' +
       '<button class="theme-btn" onclick="App.cycleTheme()" title="切换主题">' + (isElsa ? '❄️ 艾莎' : '🌺 绘本') + '</button>' +
-      '<button class="gear-btn" onclick="App.openVoice()" title="声音设置">🔊</button>' +
+      '<button class="gear-btn" onclick="App.openVoice()" title="' + (store.settings.muted ? '现在是静音，点这里开声音' : '声音设置') + '">' + (store.settings.muted ? '🔇' : '🔊') + '</button>' +
     '</div>';
   var sr = document.getElementById('side-rewards');
   if(sr){
@@ -1473,6 +1473,7 @@ pages.rewards = function(el){
     '<div class="pz-row">朗读语速：<input type="range" id="pz-rate" min="0.5" max="1.4" step="0.05" value="' + (store.settings.rate || 0.85) + '" oninput="App.previewRate()" style="width:160px;vertical-align:middle"> <span id="pz-rate-v">' + (store.settings.rate || 0.85).toFixed(2) + '</span></div>' +
     '<div class="pz-row">提示音：<button class="btn small ' + (store.settings.muted ? 'gray' : 'green') + '" onclick="App.toggleMute()">' + (store.settings.muted ? '🔇 已静音' : '🔊 已开启') + '</button>' +
     '<button class="btn small gray" onclick="App.resetAll()">🗑️ 重置全部数据</button></div>' +
+    '<div class="pz-row">声音自检：<button class="btn small violet" onclick="App.voiceCheck()">🔍 检查为什么没声音</button></div>' +
     '<div style="margin-top:10px"><button class="btn violet block" onclick="App.openVoice()">🔊 挑选可爱的音色（共5个）</button></div>' +
     '<div class="sub" style="margin-top:8px">重置会清空所有打卡与奖励，请谨慎操作。</div>' +
   '</details></div>';
@@ -1666,7 +1667,48 @@ App.previewRate = function(){
 };
 App.toggleMute = function(){
   store.settings.muted = !store.settings.muted;
-  saveStore(); render(); toast(store.settings.muted ? '🔇 提示音已关闭' : '🔊 提示音已开启');
+  saveStore(); render();
+  toast(store.settings.muted ? '🔇 声音全关（朗读和音效都没了）' : '🔊 声音已开启');
+};
+
+/* 声音自检：把"为什么没声音"一次性说清楚，家长照着改就行 */
+App.voiceCheck = function(){
+  if(typeof Voice === 'undefined' || !Voice.diag){ toast('语音模块没加载'); return; }
+  Voice.refresh();
+  var d = Voice.diag();
+  var lines = [];
+  lines.push('浏览器支持朗读：' + (d.supported ? '✅ 支持' : '❌ 不支持（换个浏览器，比如 Chrome）'));
+  lines.push('静音开关：' + (d.muted ? '🔇 开着（这一项就会导致完全没声音）' : '🔊 正常'));
+  lines.push('音色来源：' + (d.mode === 'volcano'
+    ? '火山云音色' + (d.volcUsable ? '（代理地址可连）' : '（代理在这台设备上连不通，已自动改用系统音色）')
+    : '系统自带音色'));
+  lines.push('系统音色：共 ' + d.total + ' 个，其中中文 ' + d.zhTotal + ' 个');
+  lines.push('当前选用：' + d.picked);
+  lines.push('语速：' + d.rate);
+  if(d.voices.length) lines.push('中文音色：' + d.voices.join('；'));
+  lines.push('设备标识：' + d.ua);
+
+  showModal(
+    '<div class="m-emoji">🔍</div>' +
+    '<div class="m-title">声音自检</div>' +
+    '<div class="m-text" style="text-align:left">' +
+      '<div id="diag-result" style="margin:6px 0 10px;font-weight:800">⏳ 正在试播一句…</div>' +
+      '<div style="font-size:13px;line-height:1.9;white-space:pre-wrap;word-break:break-all;user-select:text;background:#F7FBFF;border:1px solid #DDEBF7;border-radius:12px;padding:10px">' + esc(lines.join('\n')) + '</div>' +
+      '<div class="sub" style="margin-top:10px">如果这里显示"没有发声"，按提示去系统设置装一个中文语音引擎（小米：设置 → 更多设置 → 无障碍 → 文字转语音）。</div>' +
+    '</div>',
+    '知道了'
+  );
+
+  Voice.speak('声音测试，一二三四五。', 'zh-CN');
+  setTimeout(function(){
+    var box = document.getElementById('diag-result');
+    if(!box) return;
+    var speaking = false;
+    try{ speaking = !!(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)); }catch(e){}
+    box.textContent = speaking
+      ? '✅ 正在发声，朗读链路是通的'
+      : (d.muted ? '🔇 没发声，原因就是「静音」开着' : '❌ 没有发声，看下面哪一项不对');
+  }, 1300);
 };
 App.resetAll = function(){
   if(confirm('确定要清空所有打卡记录和奖励吗？此操作不可恢复！')){

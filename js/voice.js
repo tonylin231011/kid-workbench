@@ -181,6 +181,18 @@ function resolveVoice(lang){
     for(var i = 0; i < list.length; i++){
       if(list[i].uri === saved) return list[i];
     }
+    /* 存的是别的设备上的音色（例如从电脑导入的备份）→ 这台机器没有，换成这台能用的并写回，
+       否则每次朗读都拿一个不存在的音色去播，表现就是"完全没声音" */
+    var pick0 = null;
+    for(var k = 0; k < list.length; k++){ if(list[k].isCurated){ pick0 = list[k]; break; } }
+    if(!pick0) pick0 = list[0];
+    if(pick0 && window.store && store.settings){
+      try{
+        if(lang === 'zh') store.settings.zhVoice = pick0.uri; else store.settings.enVoice = pick0.uri;
+        if(typeof saveStore === 'function') saveStore();
+      }catch(e){}
+    }
+    return pick0;
   }
   /* 自动：优先精选音色 */
   for(var j = 0; j < list.length; j++){
@@ -292,9 +304,28 @@ function volcTest(){
 }
 
 /* ---------- 朗读入口（云音色优先，失败自动降级系统音色） ---------- */
+/* 同一类问题只提示一次，避免孩子每点一下弹一次 */
+var _warned = {};
+function hintToast(msg, key){
+  if(key){ if(_warned[key]) return; _warned[key] = 1; }
+  try{ if(typeof toast === 'function') toast(msg); }catch(e){}
+}
+
+/* https 页面里配了 http 代理 → 混合内容，浏览器必拦，不用白等 12 秒 */
+function volcReachable(){
+  var s = window.store ? store.settings : null;
+  if(!s || !s.volcProxy) return false;
+  if(location.protocol === 'https:' && /^http:\/\//i.test(String(s.volcProxy))) return false;
+  return true;
+}
+
 function voiceSpeak(text, lang){
-  if(window.store && store.settings && store.settings.muted) return;
-  if(window.store && store.settings.volcMode === 'volcano' && store.settings.volcProxy){
+  var s = window.store ? store.settings : null;
+  if(s && s.muted){
+    hintToast('🔇 现在是静音状态（朗读和音效都关了），点右上角的小喇叭就能出声', 'muted');
+    return;
+  }
+  if(s && s.volcMode === 'volcano' && s.volcProxy && volcReachable()){
     volcSpeak(text, lang).then(function(ok){ if(!ok) systemSpeak(text, lang); });
     return;
   }
@@ -303,29 +334,44 @@ function voiceSpeak(text, lang){
 
 /* ---------- 系统音色朗读 ---------- */
 var _keepAlive = null;
-function systemSpeak(text, lang){
-  if(!('speechSynthesis' in window)) return;
-  if(_keepAlive){ clearInterval(_keepAlive); _keepAlive = null; }
-  try{ window.speechSynthesis.cancel(); }catch(e){}
+var _speakSeq = 0;
 
+function systemSpeak(text, lang){
+  if(!('speechSynthesis' in window)){
+    hintToast('🔈 这个浏览器不支持语音朗读，换 Chrome 打开就能读', 'noapi');
+    return;
+  }
+  if(_keepAlive){ clearInterval(_keepAlive); _keepAlive = null; }
+
+  var seq = ++_speakSeq;
   var picked = resolveVoice(lang || 'zh-CN');
   var zh = (lang || 'zh-CN').indexOf('zh') === 0;
+  var started = false;
 
-  /* Chrome/安卓已知问题：cancel 后立刻 speak 会丢声，稍等再播 */
-  setTimeout(function(){
+  function stopKeep(){ if(_keepAlive){ clearInterval(_keepAlive); _keepAlive = null; } }
+
+  function fire(){
+    if(seq !== _speakSeq) return;          /* 已经被新的朗读顶掉了 */
     try{
       var u = new SpeechSynthesisUtterance(String(text));
       var rate = window.store && store.settings.rate ? parseFloat(store.settings.rate) : 0.85;
       u.rate = isNaN(rate) ? (zh ? 0.82 : 0.85) : rate;
-      u.pitch = zh ? 1.12 : 1.0;              /* 中文略提高音调，更显可爱 */
+      u.pitch = zh ? 1.12 : 1.0;           /* 中文略提高音调，更显可爱 */
       if(picked && picked.voice){
         u.voice = picked.voice;
         u.lang = picked.voice.lang || lang;
       } else {
         u.lang = lang || 'zh-CN';
       }
-      u.onend = u.onerror = function(){ if(_keepAlive){ clearInterval(_keepAlive); _keepAlive = null; } };
+      u.onstart = function(){ started = true; };
+      u.onend = stopKeep;
+      u.onerror = function(ev){
+        stopKeep();
+        var code = (ev && ev.error) ? ev.error : 'unknown';
+        hintToast('🔈 朗读失败（' + code + '），可能是这台设备没装中文语音引擎，去家长设置点「声音自检」看看', 'err');
+      };
       window.speechSynthesis.speak(u);
+
       /* 长文本约 15 秒后 Chrome 会暂停，用定时器保持播放 */
       if(String(text).length > 60){
         _keepAlive = setInterval(function(){
@@ -336,13 +382,62 @@ function systemSpeak(text, lang){
           }catch(e){}
         }, 3500);
       }
-    }catch(e){}
-  }, 80);
+
+      /* 看门狗：1.6 秒还没开口，基本就是哑了，按原因给出能照做的提示 */
+      setTimeout(function(){
+        if(seq !== _speakSeq) return;
+        var on = false;
+        try{ on = !!(started || window.speechSynthesis.speaking); }catch(e){}
+        if(on) return;
+        if(!VoiceAll().length){
+          hintToast('🔈 这台设备没有可用的语音引擎：设置 → 更多设置 → 无障碍 → 文字转语音，装一个中文语音再回来', 'noengine');
+        } else {
+          hintToast('🔈 点了没出声：先看右上角是不是静音，或者换成 Chrome 打开试试', 'silent');
+        }
+      }, 1600);
+    }catch(e){
+      hintToast('🔈 朗读没起来：' + (e && e.message ? e.message : e), 'throw');
+    }
+  }
+
+  /* 没在朗读时立刻 speak —— 保住"用户点击"这个手势，安卓的自动播放策略才不会拦；
+     只有在已经朗读中，才先 cancel 再稍等（Chrome 的老毛病） */
+  var busy = false;
+  try{ busy = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending); }catch(e){}
+  if(busy){
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    setTimeout(fire, 80);
+  } else {
+    fire();
+  }
 }
 
 function voiceStop(){
+  _speakSeq++;
   if(_keepAlive){ clearInterval(_keepAlive); _keepAlive = null; }
   try{ window.speechSynthesis.cancel(); }catch(e){}
+}
+
+/* 声音自检：一次性把"为什么没声音"说清楚 */
+function voiceDiag(){
+  var s = window.store ? store.settings : null;
+  var all = VoiceAll();
+  var zhAll = all.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('zh') === 0; });
+  var picked = null;
+  try{ picked = resolveVoice('zh-CN'); }catch(e){}
+  return {
+    supported: voiceSupported(),
+    muted: !!(s && s.muted),
+    mode: (s && s.volcMode === 'volcano' && s.volcProxy) ? 'volcano' : 'system',
+    volcProxy: (s && s.volcProxy) || '',
+    volcUsable: volcReachable(),
+    total: all.length,
+    zhTotal: zhAll.length,
+    voices: zhAll.slice(0, 8).map(function(v){ return v.name + '（' + v.lang + '）'; }),
+    picked: picked ? (picked.label + ' · ' + picked.uri) : '（无可用音色）',
+    rate: (s && s.rate) || '0.85',
+    ua: navigator.userAgent
+  };
 }
 
 function voiceSupported(){ return 'speechSynthesis' in window; }
@@ -369,5 +464,6 @@ window.Voice = {
   previewText: voicePreviewText,
   volcVoices: volcVoiceInfo,
   volcSpeak: volcSpeak,
-  volcTest: volcTest
+  volcTest: volcTest,
+  diag: voiceDiag
 };
