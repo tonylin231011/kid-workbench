@@ -41,6 +41,7 @@ var defaultStore = {
     learned: {}                     /* { 字: { box:等级, next:'YYYY-MM-DD' } } */
   },
   poemSeen: {},                     /* { 日期: [当日浏览过的古诗索引] } 用于“换一首” */
+  poemPick: { date: '', idx: 0 },   /* 当天当前选中的古诗（点“换一首”会改） */
   wordDay: 0                        /* 今日单词起始游标 */
 };
 
@@ -60,6 +61,7 @@ function loadStore(){
       if(!store.hanzi) store.hanzi = { learned: {} };
       if(!store.hanzi.learned) store.hanzi.learned = {};
       if(!store.poemSeen) store.poemSeen = {};
+      if(!store.poemPick) store.poemPick = { date: '', idx: 0 };
       if(typeof store.settings.zhVoice === 'undefined') store.settings.zhVoice = '';
       if(typeof store.settings.enVoice === 'undefined') store.settings.enVoice = '';
       if(typeof store.settings.rate === 'undefined') store.settings.rate = 0.85;
@@ -69,7 +71,7 @@ function loadStore(){
       if(typeof store.settings.volcZhCluster === 'undefined') store.settings.volcZhCluster = 'volcano_tts';
       if(typeof store.settings.volcEnVoice === 'undefined') store.settings.volcEnVoice = 'BV001_streaming';
       if(typeof store.settings.volcEnCluster === 'undefined') store.settings.volcEnCluster = 'volcano_tts';
-      if(typeof store.settings.theme === 'undefined') store.settings.theme = 'paper';
+      if(typeof store.settings.theme === 'undefined') store.settings.theme = 'elsa';
       if(typeof store.settings.bgImage === 'undefined') store.settings.bgImage = null;
       if(typeof store.settings.petImage === 'undefined') store.settings.petImage = null;
       if(typeof store.daily.gameTheme === 'undefined') store.daily.gameTheme = null;

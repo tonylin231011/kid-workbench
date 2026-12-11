@@ -300,10 +300,19 @@ pages.health = function(el){
 /* ============================================================
    语文 · 古诗
    ============================================================ */
-function todayPoem(){ return POEMS[dayIndex() % POEMS.length]; }
+/* 当天当前的古诗：默认按天轮换；点过"换一首"后跟随当天的选择 */
+function currentPoemIndex(){
+  var t = todayStr();
+  var pick = store.poemPick;
+  if(pick && pick.date === t && typeof pick.idx === 'number' && pick.idx >= 0){
+    return pick.idx % POEMS.length;
+  }
+  return dayIndex() % POEMS.length;
+}
+function todayPoem(){ return POEMS[currentPoemIndex()]; }
 pages.poem = function(el){
   var p = todayPoem();
-  var idx = dayIndex() % POEMS.length;
+  var idx = currentPoemIndex();
   var done = isDone('poem');
   el.innerHTML =
     '<h1 class="page-title">📜 古诗背诵</h1>' +
@@ -327,12 +336,13 @@ pages.poem = function(el){
 };
 App.speakPoem = function(){ var p = todayPoem(); Voice.speak(p[0] + '，' + p[1] + '，' + p[2] + '。' + p[3], 'zh-CN'); };
 App.nextPoem = function(){
-  /* 换下一首：基于当天已浏览记录 */
+  /* 换下一首：记下当天的选择，页面跟着换（跨天自动回到按天轮换） */
+  var cur = currentPoemIndex();
+  store.poemPick = { date: todayStr(), idx: (cur + 1) % POEMS.length };
+  /* 同时保留浏览记录，老数据不受影响 */
   var today = todayStr();
   var seen = store.poemSeen[today] || [];
-  var base = dayIndex() % POEMS.length;
-  var n = base + seen.length + 1;
-  store.poemSeen[today] = seen.concat([n % POEMS.length]);
+  store.poemSeen[today] = seen.concat([store.poemPick.idx]);
   saveStore();
   sfxClick(); render();
 };
@@ -1775,11 +1785,19 @@ App.cycleTheme = function(){
 /* snowTimer 已在文件顶部（启动之前）声明，此处不能再赋 null */
 function startSnow(){
   if(snowTimer) return;
+  /* 系统里开了"减少动态效果"就不飘雪，尊重设置 */
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  }catch(e){}
   var symbols = ['❄', '❅', '❆', '✦', '•'];
   function spawn(){
     if(!(store.settings.theme === 'elsa')) return;
+    if(document.hidden) return;                  /* 切到后台不生成，省电 */
     var root = document.getElementById('confetti-root');
     if(!root) return;
+    /* 同屏最多 12 片：原来每秒 1.4 片、每片飘 9~19 秒，
+       稳态二十来个带动画的浮层，平板上会一直重绘、发热掉帧 */
+    if(root.querySelectorAll('.snowflake-float').length >= 12) return;
     var f = document.createElement('span');
     f.className = 'snowflake-float';
     f.textContent = symbols[Math.floor(Math.random() * symbols.length)];
@@ -1792,8 +1810,8 @@ function startSnow(){
     root.appendChild(f);
     setTimeout(function(){ if(f.parentNode) f.parentNode.removeChild(f); }, dur * 1000 + 500);
   }
-  for(var i = 0; i < 8; i++) setTimeout(spawn, i * 350);
-  snowTimer = setInterval(spawn, 700);
+  for(var i = 0; i < 5; i++) setTimeout(spawn, i * 600);
+  snowTimer = setInterval(spawn, 2600);
 }
 function stopSnow(){
   if(snowTimer){ clearInterval(snowTimer); snowTimer = null; }
