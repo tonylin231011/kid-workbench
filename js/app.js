@@ -300,14 +300,81 @@ pages.health = function(el){
 /* ============================================================
    语文 · 古诗
    ============================================================ */
+/* ============================================================
+   古诗难度分级：孩子从简单的开始
+   · 基础规则看正文字数（去掉标点）：≤26 字为一级，≤36 字二级，再多三级
+   · 少数字数短但意境抽象的（"独怆然而涕下"）手工降到三级
+   · 少数字数多但孩子熟的启蒙名篇（江南、敕勒歌）手工提到一级
+   ============================================================ */
+var POEM_LEVEL_OVERRIDE = {
+  '登幽州台歌': 3,            /* 22 字，但"怆然而涕下"对 6 岁太抽象 */
+  '秋夜将晓出篱门迎凉有感': 3,
+  '题临安邸': 3,
+  '示儿': 3,
+  '己亥杂诗': 3,
+  '长歌行': 3,                /* "焜黄华叶衰""少壮不努力" */
+  '石灰吟': 3,
+  '竹石': 3,
+  '墨梅': 3,
+  '观书有感': 3,
+  '夏日绝句': 2,
+  '逢雪宿芙蓉山主人': 2,
+  '游子吟': 2,
+  '江南': 1,
+  '古朗月行（节选）': 1,
+  '敕勒歌': 1,
+  '悯农（其一）': 1,
+  '悯农（其二）': 1,
+  '赋得古原草送别': 2,       /* 8 句 40 字，教材只学前四句，放进阶 */
+  '咏鹅': 1, '春晓': 1, '静夜思': 1, '画': 1, '池上': 1, '小池': 1,
+  '所见': 1, '村居': 1, '咏柳': 1, '赠汪伦': 1, '望庐山瀑布': 1,
+  '登鹳雀楼': 1, '风': 1, '江雪': 1, '绝句': 1, '晓出净慈寺送林子方': 1
+};
+function poemCharCount(p){
+  return String(p[3]).replace(/[^\u4e00-\u9fa5]/g, '').length;
+}
+function poemLevel(p){
+  var ov = POEM_LEVEL_OVERRIDE[p[0]];
+  if(ov) return ov;
+  var n = poemCharCount(p);
+  return n <= 26 ? 1 : (n <= 36 ? 2 : 3);
+}
+function poemStars(p){
+  var lv = poemLevel(p);
+  return lv === 1 ? '⭐ 入门' : (lv === 2 ? '⭐⭐ 进阶' : '⭐⭐⭐ 挑战');
+}
+/* 按难度重排 POEMS 本身，这样"第几首/共几首"、全部古诗列表都跟着走 */
+(function sortPoemsByLevel(){
+  if(typeof POEMS === 'undefined' || !POEMS.length) return;
+  var copy = POEMS.slice();
+  copy.sort(function(a, b){
+    var la = poemLevel(a), lb = poemLevel(b);
+    if(la !== lb) return la - lb;
+    return poemCharCount(a) - poemCharCount(b);   /* 同级内短的在前 */
+  });
+  POEMS.length = 0;
+  Array.prototype.push.apply(POEMS, copy);
+})();
+
 /* 当天当前的古诗：默认按天轮换；点过"换一首"后跟随当天的选择 */
+/* 当天当前的古诗：默认只在"入门"级里按天轮换，
+   孩子先把简单的背熟，点"换一首"也在同级里转，不会突然跳到挑战篇 */
+function poemPoolFor(level){
+  var pool = [];
+  for(var i = 0; i < POEMS.length; i++){
+    if(poemLevel(POEMS[i]) === level) pool.push(i);
+  }
+  return pool;
+}
 function currentPoemIndex(){
   var t = todayStr();
   var pick = store.poemPick;
   if(pick && pick.date === t && typeof pick.idx === 'number' && pick.idx >= 0){
     return pick.idx % POEMS.length;
   }
-  return dayIndex() % POEMS.length;
+  var pool = poemPoolFor(1);
+  if(!pool.length) return dayIndex() % POEMS.length;
+  return pool[dayIndex() % pool.length];
 }
 function todayPoem(){ return POEMS[currentPoemIndex()]; }
 pages.poem = function(el){
@@ -321,7 +388,7 @@ pages.poem = function(el){
       '<div class="poem-title">《' + esc(p[0]) + '》</div>' +
       '<div class="poem-meta">' + esc(p[1]) + ' · ' + esc(p[2]) + '</div>' +
       '<div class="poem-text">' + esc(p[3]).replace(/[，。？；：、！]/g, function(m){ return m + '<br>'; }) + '</div>' +
-      '<div class="poem-lines">第 ' + (idx + 1) + ' 首 / 共 ' + POEMS.length + ' 首</div>' +
+      '<div class="poem-lines">第 ' + (idx + 1) + ' 首 / 共 ' + POEMS.length + ' 首 · ' + poemStars(p) + '</div>' +
       '<div style="margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">' +
         '<button class="btn gold" onclick="App.speakPoem()">🔊 听一听</button>' +
         '<button class="btn gray" onclick="App.nextPoem()">🎲 换一首</button>' +
@@ -336,13 +403,17 @@ pages.poem = function(el){
 };
 App.speakPoem = function(){ var p = todayPoem(); Voice.speak(p[0] + '，' + p[1] + '，' + p[2] + '。' + p[3], 'zh-CN'); };
 App.nextPoem = function(){
-  /* 换下一首：记下当天的选择，页面跟着换（跨天自动回到按天轮换） */
+  /* 换下一首：在同一难度里轮换（入门就只在入门里转），跨天自动回到按天轮换 */
   var cur = currentPoemIndex();
-  store.poemPick = { date: todayStr(), idx: (cur + 1) % POEMS.length };
+  var pool = poemPoolFor(poemLevel(POEMS[cur]));
+  if(!pool.length) pool = [cur];
+  var pos = pool.indexOf(cur);
+  var next = pos < 0 ? pool[0] : pool[(pos + 1) % pool.length];
+  store.poemPick = { date: todayStr(), idx: next };
   /* 同时保留浏览记录，老数据不受影响 */
   var today = todayStr();
   var seen = store.poemSeen[today] || [];
-  store.poemSeen[today] = seen.concat([store.poemPick.idx]);
+  store.poemSeen[today] = seen.concat([next]);
   saveStore();
   sfxClick(); render();
 };
@@ -361,7 +432,7 @@ function poemListHTML(kw){
     var p = POEMS[i];
     if(kw && p[0].indexOf(kw) < 0 && p[1].indexOf(kw) < 0 && p[2].indexOf(kw) < 0) continue;
     html += '<div class="poem-card" onclick="App.showPoem(' + i + ')">' +
-      '<div class="pc-title">《' + esc(p[0]) + '》</div><div class="pc-meta">' + esc(p[1]) + ' · ' + esc(p[2]) + '</div></div>';
+      '<div class="pc-title">《' + esc(p[0]) + '》</div><div class="pc-meta">' + esc(p[1]) + ' · ' + esc(p[2]) + ' · ' + poemStars(p) + '</div></div>';
     n++;
   }
   if(!html) return '<div class="empty-tip">没有找到相关的古诗哦～</div>';
